@@ -1805,7 +1805,7 @@ uct_init_node(struct uct_tree *tree, int *allowed_moves)
     if (tree->game.mc.board[pos] == EMPTY
 	&& !tree->forbidden_moves[pos]
 	&& (!allowed_moves || allowed_moves[pos])) {
-      node->untested.bits[pos / 32] |= 1 << pos % 32;
+      node->untested.bits[pos / 32] |= 1U << (pos % 32);
     }
   }
   node->boardhash = tree->game.mc.hash;
@@ -1958,12 +1958,12 @@ uct_play_move(struct uct_tree *tree, struct uct_node *node, float alpha,
       else
 	pos = tree->move_ordering[k];
       
-      if (node->untested.bits[pos / 32] & (1 << (pos % 32))) {
+      if (node->untested.bits[pos / 32] & (1U << (pos % 32))) {
 	int r;
 	int proper_small_eye = 1;
 	struct mc_board *mc = &tree->game.mc;
 	*move = pos;
-	node->untested.bits[*move / 32] &= ~(1 << *move % 32);
+	node->untested.bits[*move / 32] &= ~(1U << (*move % 32));
 
 	for (r = 0; r < 4; r++) {
 	  if (mc->board[pos + delta[r]] == EMPTY

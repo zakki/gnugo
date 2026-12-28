@@ -162,11 +162,11 @@ compute_smaller_goal(int owner, int color_to_move,
    * component.
    */
   if (owner == color_to_move) {
-    signed char marked[BOARDMAX];
-    int sizes[BOARDMAX / 2];
-    signed char mark = 0;
+    int marked[BOARDMAX];
+    int sizes[BOARDMAX];
+    int mark = 0;
     int biggest_region = 1;
-    memset(marked, 0, BOARDMAX);
+    memset(marked, 0, sizeof(marked));
     for (k = 0; k < conn->queue_end; k++) {
       int pos = conn->queue[k];
       if (ON_BOARD(pos) && smaller_goal[pos] && !marked[pos]) {
@@ -175,7 +175,7 @@ compute_smaller_goal(int owner, int color_to_move,
 	int queue_end = 1;
 	int queue[BOARDMAX];
 	mark++;
-	sizes[(int) mark] = 1;
+	sizes[mark] = 1;
 	marked[pos] = mark;
 	queue[0] = pos;
 	while (queue_start < queue_end) {
@@ -187,7 +187,7 @@ compute_smaller_goal(int owner, int color_to_move,
 	    ASSERT1(marked[pos2] == 0 || marked[pos2] == mark, pos2);
 	    if (smaller_goal[pos2]
 		&& !marked[pos2]) {
-	      sizes[(int) mark]++;
+	      sizes[mark]++;
 	      marked[pos2] = mark;
 	      queue[queue_end++] = pos2;
 	    }

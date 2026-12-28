@@ -44,7 +44,18 @@ init_gnugo(float memory, unsigned int seed)
    * FIXME: Test the quality of the seed.
    */
   set_random_seed(HASH_RANDOM_SEED);
-  reading_cache_init(memory * 1024 * 1024);
+  {
+    size_t cache_bytes = 0;
+    if (memory > 0.0f) {
+      double bytes = (double) memory * 1024.0 * 1024.0;
+      double max_bytes = (double) (~(size_t) 0);
+      if (bytes >= max_bytes)
+	cache_bytes = ~(size_t) 0;
+      else
+	cache_bytes = (size_t) bytes;
+    }
+    reading_cache_init(cache_bytes);
+  }
   set_random_seed(seed);
   persistent_cache_init();
   clear_board();

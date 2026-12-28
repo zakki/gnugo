@@ -149,9 +149,9 @@ sgfAddProperty(SGFNode *node, const char *name, const char *value)
 void
 sgfAddPropertyInt(SGFNode *node, const char *name, long val)
 {
-  char buffer[10];
+  char buffer[32];
 
-  gg_snprintf(buffer, 10, "%ld", val);
+  gg_snprintf(buffer, sizeof(buffer), "%ld", val);
   sgfAddProperty(node, name, buffer);
 }
 
@@ -163,9 +163,9 @@ sgfAddPropertyInt(SGFNode *node, const char *name, long val)
 void
 sgfAddPropertyFloat(SGFNode *node, const char *name, float val)
 {
-  char buffer[10];
+  char buffer[64];
 
-  gg_snprintf(buffer, 10, "%3.1f", val);
+  gg_snprintf(buffer, sizeof(buffer), "%3.1f", val);
   sgfAddProperty(node, name, buffer);
 }
 
@@ -279,17 +279,10 @@ sgfOverwriteProperty(SGFNode *node, const char *name, const char *text)
 void
 sgfOverwritePropertyInt(SGFNode *node, const char *name, int val)
 {
-  SGFProperty *prop;
-  short nam = name[0] | name[1] << 8;
+  char buffer[32];
 
-  for (prop = node->props; prop; prop = prop->next)
-    if (prop->name == nam) {
-      prop->value = xrealloc(prop->value, 12);
-      gg_snprintf(prop->value, 12, "%d", val);
-      return;
-   }
-
-  sgfAddPropertyInt(node, name, val);
+  gg_snprintf(buffer, sizeof(buffer), "%d", val);
+  sgfOverwriteProperty(node, name, buffer);
 }
 
 
@@ -301,17 +294,10 @@ sgfOverwritePropertyInt(SGFNode *node, const char *name, int val)
 void
 sgfOverwritePropertyFloat(SGFNode *node, const char *name, float val)
 {
-  SGFProperty *prop;
-  short nam = name[0] | name[1] << 8;
+  char buffer[64];
 
-  for (prop = node->props; prop; prop = prop->next)
-    if (prop->name == nam) {
-      prop->value = xrealloc(prop->value, 15);
-      gg_snprintf(prop->value, 15, "%3.1f", val);
-      return;
-    }
-
-  sgfAddPropertyFloat(node, name, val);
+  gg_snprintf(buffer, sizeof(buffer), "%3.1f", val);
+  sgfOverwriteProperty(node, name, buffer);
 }
 
 

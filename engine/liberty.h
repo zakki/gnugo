@@ -23,6 +23,7 @@
 #ifndef _LIBERTY_H_
 #define _LIBERTY_H_
 
+#include <stddef.h>
 #include "board.h"
 #include "hash.h"
 #include "gnugo.h"
@@ -194,7 +195,7 @@ void corner_matchpat(corner_matchpat_callback_fn_ptr callback, int color,
 		     struct corner_db *database);
 void dfa_match_init(void);
 
-void reading_cache_init(int bytes);
+void reading_cache_init(size_t bytes);
 void reading_cache_clear(void);
 float reading_cache_default_size(void);
 

@@ -465,6 +465,10 @@ do_aftermath_genmove(int color,
 	int move_ok = 0;
 	if (!ON_BOARD(pos) || distance[pos] != 1)
 	  continue;
+	if (mark == 127) {
+	  memset(mx, 0, sizeof(mx));
+	  mark = 0;
+	}
 	mark++;
 	for (k = 0; k < 4; k++) {
 	  int pos2 = pos + delta[k];

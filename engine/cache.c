@@ -38,7 +38,7 @@
 /*                    The transposition table                       */
 /* ---------------------------------------------------------------- */
 
-static void tt_init(Transposition_table *table, int memsize);
+static void tt_init(Transposition_table *table, size_t memsize);
 static void tt_clear(Transposition_table *table);
 
 /* The transposition table itself. */
@@ -88,9 +88,9 @@ calculate_hashval_for_tt(Hash_data *hashdata, int routine, int target1,
  */
 
 static void
-tt_init(Transposition_table *table, int memsize)
+tt_init(Transposition_table *table, size_t memsize)
 {
-  int num_entries;
+  size_t num_entries;
  
   /* Make sure the hash system is initialized. */
   hash_init();
@@ -101,7 +101,12 @@ tt_init(Transposition_table *table, int memsize)
   else
     num_entries = DEFAULT_NUMBER_OF_CACHE_ENTRIES;
 
-  table->num_entries = num_entries;
+  if (num_entries == 0)
+    num_entries = 1;
+  if (num_entries > UINT_MAX)
+    num_entries = UINT_MAX;
+
+  table->num_entries = (unsigned int) num_entries;
   table->entries     = malloc(num_entries * sizeof(table->entries[0]));
 
   if (table->entries == NULL) {
@@ -283,7 +288,7 @@ routine_id_to_string(enum routine_id routine)
  * disabled.
  */
 void
-reading_cache_init(int bytes)
+reading_cache_init(size_t bytes)
 {
   tt_init(&ttable, bytes);
 }

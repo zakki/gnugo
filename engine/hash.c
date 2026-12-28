@@ -82,9 +82,12 @@ hash_rand(int n)
     /* Shift in k random bits in the Hashvalue and remove them from
      * random_bits.
      */
-    h <<= k;
+    if (k == (int) (CHAR_BIT * sizeof(Hashvalue)))
+      h = 0;
+    else
+      h <<= k;
     h |= (Hashvalue) (random_bits >> (num_random_bits - k));
-    random_bits &= (1 << (num_random_bits - k)) - 1;
+    random_bits &= (1U << (num_random_bits - k)) - 1;
     n -= k;
     num_random_bits -= k;
   }

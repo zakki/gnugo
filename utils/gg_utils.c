@@ -363,9 +363,14 @@ void
 gg_sort(void *base, size_t nel, size_t width,
 	int (*cmp)(const void *, const void *))
 {
-  int gap = nel;
+  size_t gap = nel;
   int swap_made;
-  char *end = (char *) base + width * (nel - 1);
+  char *end;
+
+  if (nel < 2)
+    return;
+
+  end = (char *) base + width * (nel - 1);
   do {
     char *a, *b;
     swap_made = 0;
@@ -394,14 +399,18 @@ gg_interpolate(struct interpolation_data *f, float x)
   int i;
   float ratio;
   float diff;
-  if (x < f->range_lowerbound)
+  if (x <= f->range_lowerbound)
     return f->values[0];
-  else if (x > f->range_upperbound)
+  else if (x >= f->range_upperbound)
     return f->values[f->sections];
   else {
     ratio = ((float) f->sections) * (x - f->range_lowerbound)
               / (f->range_upperbound - f->range_lowerbound);
     i = (int) ratio;
+    if (i < 0)
+      return f->values[0];
+    if (i >= f->sections)
+      return f->values[f->sections];
     diff = ratio - ((float) i);
     if (0)
       fprintf(stderr, "Floating point Ratio: %f, integer: %d, diff %f",
