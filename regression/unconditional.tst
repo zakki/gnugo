@@ -1379,3 +1379,9 @@ play white B2
 #? [undecided]
 1204 unconditional_status B2
 #? [undecided]
+
+# Crash regression test: unconditional_life() on a dense board used to
+# exhaust MAX_STRINGS (288) during trymove().
+loadsgf games/unconditional/unconditional9.sgf
+1205 unconditional_status A18
+#? [undecided]

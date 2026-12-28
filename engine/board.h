@@ -78,19 +78,16 @@ typedef unsigned char Intersection;
  *        repeated triple ko cycle, each move creates a new string and
  *        thus makes use of one more string, which relatively quickly
  *        will exhaust the available strings. For a safe upper bound
- *        MAX_STRINGS should be set to
- *        MAX_STACK + 4 * MAX_BOARD * MAX_BOARD / 5.
- *        It's not clear that it's worth the extra memory, however.
+ *        MAX_STRINGS is set to MAXSTACK + 4 * MAX_BOARD * MAX_BOARD / 5.
  */
-#define MAX_STRINGS (4 * MAX_BOARD * MAX_BOARD / 5)
-
 /* Per gf: Unconditional_life() can get very close to filling the 
  * entire board under certain circumstances. This was discussed in 
  * the list around August 21, 2001, in a thread with the subject 
  * "gnugo bug logs".
  */
-#define MAXSTACK  MAX_BOARD * MAX_BOARD
-#define MAXCHAIN  160
+#define MAXSTACK    (MAX_BOARD * MAX_BOARD)
+#define MAX_STRINGS (MAXSTACK + 4 * MAX_BOARD * MAX_BOARD / 5)
+#define MAXCHAIN    (MAX_BOARD * MAX_BOARD)
 
 #define HASH_RANDOM_SEED 12345
 

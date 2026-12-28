@@ -2744,9 +2744,11 @@ extended_chainlinks(int str, int adj[MAXCHAIN], int both_colors)
       if ((board[libs[r] + delta[k]] == OTHER_COLOR(board[str])
 	   || (both_colors && board[libs[r] + delta[k]] == board[str]))
 	  && UNMARKED_STRING(libs[r] + delta[k])) {
-	adj[n] = string[string_number[libs[r] + delta[k]]].origin;
-	MARK_STRING(adj[n]);
-	n++;
+	if (n < MAXCHAIN) {
+	  adj[n] = string[string_number[libs[r] + delta[k]]].origin;
+	  n++;
+	}
+	MARK_STRING(libs[r] + delta[k]);
       }
     }
   }

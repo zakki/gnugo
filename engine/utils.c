@@ -1885,13 +1885,17 @@ superstring_add_string(int str,
     for (k = 0; k < num_my_libs; k++) {
       if (ml[my_libs[k]])
 	continue;
-      ml[my_libs[k]] = 1;
       if (do_add && (liberty_cap == 0 || num_my_libs <= liberty_cap)) {
+	if (maxlibs > 0 && *num_libs >= maxlibs)
+	  break;
+	ml[my_libs[k]] = 1;
 	libs[*num_libs] = my_libs[k];
 	(*num_libs)++;
 	if (*num_libs == maxlibs)
 	  break;
       }
+      else
+	ml[my_libs[k]] = 1;
     }
   }
 
@@ -1905,7 +1909,7 @@ superstring_add_string(int str,
       if (ma[my_adjs[k]])
 	continue;
       ma[my_adjs[k]] = 1;
-      if (do_add) {
+      if (do_add && *num_adj < MAXCHAIN) {
 	adjs[*num_adj] = my_adjs[k];
 	(*num_adj)++;
       }

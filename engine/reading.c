@@ -4459,7 +4459,7 @@ do_find_break_chain3_moves(int *chain_links, int num_chain_links,
   int other = board[chain_links[0]];
   int color = OTHER_COLOR(other);
   signed char move_added[BOARDMAX];
-  int possible_moves[MAX_MOVES];
+  int possible_moves[BOARDMAX];
   int num_possible_moves = 0;
   int r;
   int k;
@@ -4594,7 +4594,7 @@ break_chain4_moves(int str, struct reading_moves *moves, int be_aggressive)
   int adj;
   int adjs[MAXCHAIN];
   int libs[4];
-  int possible_moves[MAX_MOVES];
+  int possible_moves[BOARDMAX];
   int mw[BOARDMAX];
 
   memset(mw, 0, sizeof(mw));

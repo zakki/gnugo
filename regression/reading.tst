@@ -1003,3 +1003,17 @@ loadsgf games/reading48.sgf
 loadsgf games/cgos/471085.sgf 49
 235 attack B1
 #? [1 C1]*
+
+# Crash regression test: superstring_add_string() used to overflow
+# ss_libs[] in superstring_moves() when *num_libs reached maxlibs
+# before subsequent calls in the same direction loop.
+loadsgf games/reading49.sgf
+236 attack H12
+#? [0]
+
+# Crash regression test: do_find_break_chain3_moves() used to overflow
+# possible_moves[MAX_MOVES] when adjacent 3-liberty chains had > 50
+# distinct liberties.
+loadsgf games/reading50.sgf
+237 defend T15
+#? [0]
