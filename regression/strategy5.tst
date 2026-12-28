@@ -214,3 +214,10 @@ loadsgf games/CrazyStone2.sgf 77
 loadsgf games/strategy51.sgf
 301 reg_genmove black
 #? [B1]
+
+# Crash regression test: the large ladder fills all MAX_REASONS slots
+# in move[pos].reason[], which used to cause an out-of-bounds read in
+# value_move_reasons().
+loadsgf games/cgos/1000565.sgf 50
+302 reg_genmove white
+#? [O13]
