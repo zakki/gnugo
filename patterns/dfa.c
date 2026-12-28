@@ -393,10 +393,10 @@ copy_dfa(dfa_t *p_to, dfa_t *p_from)
 {
   assert(p_to != p_from);
 
-  if (p_to->max_states < p_from->last_state)
+  if (p_to->max_states <= p_from->last_state)
     resize_dfa(p_to, p_from->max_states, p_to->max_indexes);
 
-  if (p_to->max_indexes < p_from->last_index)
+  if (p_to->max_indexes <= p_from->last_index)
     resize_dfa(p_to, p_to->max_states, p_from->max_indexes);
 
   clean_dfa(p_to);

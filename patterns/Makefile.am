@@ -1,5 +1,5 @@
 noinst_PROGRAMS = mkpat joseki mkeyes uncompress_fuseki mkmcpat
-EXTRA_PROGRAMS = extract_fuseki compress_fuseki
+EXTRA_PROGRAMS = extract_fuseki compress_fuseki test_dfa
 
 DTR = aa_attackpats.dtr owl_attackpats.dtr owl_defendpats.dtr \
        owl_vital_apats.dtr
@@ -67,6 +67,9 @@ uncompress_fuseki_SOURCES = uncompress_fuseki.c
 uncompress_fuseki_LDADD = ../utils/libutils.a ../engine/libboard.a ../sgf/libsgf.a
 compress_fuseki_SOURCES = compress_fuseki.c
 
+test_dfa_SOURCES = test_dfa.c transform.c dfa.c
+test_dfa_LDADD = ../utils/libutils.a
+
 noinst_HEADERS = patterns.h eyes.h dfa.h dfa-mkpat.h
 
 GGBUILTSOURCES = conn.c patterns.c apatterns.c dpatterns.c eyes.c\
@@ -92,10 +95,14 @@ DB_TO_TAG = aa_attackpats.db attack.db barriers.db conn.db defense.db\
 	    $(DBBUILT)
 
 # Remove these files here... they are created locally
+CLEANFILES = test_dfa$(EXEEXT)
 DISTCLEANFILES = $(GGBUILTSOURCES) $(DBBUILT) *~
 
 dist-hook:
 	cd $(distdir) && rm $(GGBUILTSOURCES)
+
+check-local: test_dfa$(EXEEXT)
+	./test_dfa$(EXEEXT)
 
 # source files in this directory get access to private prototypes
 AM_CPPFLAGS = \
