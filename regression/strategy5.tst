@@ -221,3 +221,66 @@ loadsgf games/strategy51.sgf
 loadsgf games/cgos/1000565.sgf 50
 302 reg_genmove white
 #? [O13]
+
+# Crash regression test: a dense 274-string board used to overflow
+# MAX_LUNCHES, unstable_worms[MAX_WORMS], and dragon_goal_worms[MAX_DRAGONS]
+# when those limits were 2*MAX_BOARD*MAX_BOARD/3 (240).
+loadsgf games/unconditional/unconditional9.sgf
+303 reg_genmove black
+#? [[A-HJ-T]([1-9]|1[0-9])]
+
+# Crash regression test: repeating play and dragon_status in the same
+# GTP session (without reset_engine()) used to accumulate stale entries
+# in lunch_dragon[]/lunch_worm[] past MAX_LUNCHES (361) until
+# clear_lunches() was called in find_lunches().
+loadsgf games/unconditional/unconditional9.sgf
+dragon_status H10
+play black A19
+play black N18
+play white A14
+play white T10
+play white O5
+play black Q4
+play black B1
+dragon_status H10
+play black Q19
+play white S18
+play white D15
+play black F14
+play white R11
+play black A9
+play white M6
+play black T5
+play black E2
+play white D1
+play black R1
+dragon_status H10
+play black F19
+play white T19
+play black A17
+play white B16
+play black J15
+play white L14
+play black S13
+play white T12
+play black D10
+play white F9
+play white P7
+play black R6
+play white A4
+play white K2
+play white J19
+dragon_status H10
+play white C18
+play black E17
+play white Q14
+play black A12
+play black S8
+play white T7
+play white F4
+play black N3
+play black J1
+play white L19
+play black H18
+304 dragon_status H10
+#? [alive|dead|unknown|critical .*]

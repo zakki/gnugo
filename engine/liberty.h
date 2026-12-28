@@ -353,6 +353,7 @@ int surround_map(int dr, int pos);
 void collect_move_reasons(int color);
 
 void clear_move_reasons(void);
+void clear_lunches(void);
 void add_lunch(int eater, int food);
 void add_attack_move(int pos, int ww, int code);
 void add_defense_move(int pos, int ww, int code);

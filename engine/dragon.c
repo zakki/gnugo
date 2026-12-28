@@ -439,6 +439,9 @@ static void
 find_lunches()
 {
   int str;
+
+  clear_lunches();
+
   for (str = BOARDMIN; str < BOARDMAX; str++)
     if (ON_BOARD(str)) {
       int food;
@@ -658,6 +661,7 @@ initialize_dragon_data(void)
   number_of_dragons = 0;
 
   clear_cut_list();
+  clear_lunches();
 
   memset(black_vital_points, 0, BOARDMAX * sizeof(struct vital_eye_points));
   memset(white_vital_points, 0, BOARDMAX * sizeof(struct vital_eye_points));

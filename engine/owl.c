@@ -315,7 +315,7 @@ static int list_goal_worms(struct local_owl_data *owl,
     			   int goal_worm[MAX_GOAL_WORMS]);
 
 /* FIXME: taken from move_reasons.h */
-#define MAX_DRAGONS       2 * MAX_BOARD * MAX_BOARD / 3
+#define MAX_DRAGONS       (MAX_BOARD * MAX_BOARD)
 
 static int dragon_goal_worms[MAX_DRAGONS][MAX_GOAL_WORMS];
 
@@ -7151,6 +7151,7 @@ prepare_goal_list(int str, struct local_owl_data *owl,
      * parameter implicitly is converted to a pointer and sizeof(list)
      * thus equals sizeof(int *), which is not what we want.
      */
+    gg_assert(dragon[str].id >= 0 && dragon[str].id < MAX_DRAGONS);
     memcpy(dragon_goal_worms[dragon[str].id], list,
 	   sizeof(dragon_goal_worms[dragon[str].id]));
     *flag = 1;

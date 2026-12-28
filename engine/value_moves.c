@@ -150,7 +150,8 @@ find_more_attack_and_defense_moves(int color)
     if (IS_STONE(board[ii])
 	&& worm[ii].origin == ii
 	&& worm[ii].attack_codes[0] != 0
-	&& worm[ii].defense_codes[0] != 0) {
+	&& worm[ii].defense_codes[0] != 0
+	&& N < MAX_WORMS) {
       unstable_worms[N] = ii;
       N++;
     }

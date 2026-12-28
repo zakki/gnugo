@@ -499,6 +499,7 @@ gtp_clear_board(char *s)
     update_random_seed();
 
   clear_board();
+  reset_engine();
   init_timers();
   
   return gtp_success("");
@@ -526,6 +527,7 @@ gtp_set_orientation(char *s)
   clear_board();
   gtp_orientation = orientation;
   gtp_set_vertex_transform_hooks(rotate_on_input, rotate_on_output);
+  reset_engine();
   return gtp_success("");
 }
 
@@ -684,8 +686,10 @@ gtp_fixed_handicap(char *s)
   int first = 1;
   int this_handicap;
 
-  if (gtp_version == 1)
+  if (gtp_version == 1) {
     clear_board();
+    reset_engine();
+  }
   else if (stones_on_board(BLACK | WHITE) > 0)
     return gtp_failure("board not empty");
 

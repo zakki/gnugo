@@ -326,6 +326,15 @@ get_pos(int reason, int what)
 }
 
 /*
+ * Clear the list of lunches.
+ */
+void
+clear_lunches(void)
+{
+  next_lunch = 0;
+}
+
+/*
  * See if a lunch is already in the list of lunches, otherwise add a new
  * entry. A lunch is in this context a pair of eater (a dragon) and food
  * (a worm).
