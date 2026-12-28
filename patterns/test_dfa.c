@@ -126,10 +126,38 @@ test_copy_dfa_exact_max_indexes(void)
   dfa_end();
 }
 
+/* Regression test: dfa_finalize() used to decrement aux_count below zero
+ * when fewer than ~6 strings had been added, indexing aux_dfa[] with a
+ * negative remainder.
+ */
+static void
+test_dfa_finalize_few_strings(void)
+{
+  dfa_t dfa;
+  int state;
+
+  dfa_init();
+  new_dfa(&dfa, "few_strings");
+
+  dfa_add_string(&dfa, "XO", 42, 0);
+  dfa_finalize(&dfa);
+
+  state = dfa.states[1].next[2];
+  assert(state > 0 && state <= dfa.last_state);
+  state = dfa.states[state].next[1];
+  assert(state > 0 && state <= dfa.last_state);
+  assert(dfa.states[state].att > 0);
+  assert(dfa.indexes[dfa.states[state].att].val == 42);
+
+  kill_dfa(&dfa);
+  dfa_end();
+}
+
 int
 main(void)
 {
   test_copy_dfa_exact_max_states();
   test_copy_dfa_exact_max_indexes();
+  test_dfa_finalize_few_strings();
   return 0;
 }

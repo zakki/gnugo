@@ -55,6 +55,7 @@ int dfa_verbose = 0;
 
 /* auxiliary dfa's for high level functions */
 #define DFA_BINS 33 /* Number of temporary bins used to store intermediate DFAs */
+#define DFA_BIN_INDEX(n) ((((n) % DFA_BINS) + DFA_BINS) % DFA_BINS)
 static dfa_t aux_dfa[DFA_BINS];	/* used to store intermediate DFAs */
 static dfa_t aux_temp;          /* used to store temporary DFAs */
 
@@ -157,16 +158,28 @@ compactify_att(dfa_t *pdfa)
   int k;
   int last = 0;
   int save_last = pdfa->last_index;
+  int max_val = 0;
   int *map;
   int *search_first;
   int *search_next;
-  int size = (save_last + 1) * sizeof(int);
+  size_t size = (size_t) (save_last + 1) * sizeof(int);
+  size_t search_first_size;
+
+  for (k = 1; k <= save_last; k++) {
+    assert(pdfa->indexes[k].val >= 0);
+    if (pdfa->indexes[k].val > max_val)
+      max_val = pdfa->indexes[k].val;
+  }
+  search_first_size = (size_t) (max_val + 1) * sizeof(int);
 
   map = malloc(size);
+  assert(map != NULL);
   map[0] = 0;
-  search_first = malloc(size);
-  memset(search_first, 0, size);
+  search_first = malloc(search_first_size);
+  assert(search_first != NULL);
+  memset(search_first, 0, search_first_size);
   search_next = malloc(size);
+  assert(search_next != NULL);
   memset(search_next, 0, size);
 
   for (k = 1; k <= save_last; k++) {
@@ -768,6 +781,7 @@ dfa_init(void)
   if (dfa_verbose > 1)
     fprintf(stderr, "dfa: init\n");
   dfa_was_initialized++;
+  aux_count = 0;
 
   build_spiral_order();
   dfa_prepare_rotation_data();
@@ -966,18 +980,20 @@ dfa_finalize(dfa_t *pdfa)
   while (next_bin + 1 != last_bin) {
     for (j = aux_count + 1; j <= last_bin; j += 2) {
       if (j+1 == next_bin)
-        copy_dfa(&aux_dfa[next_bin % DFA_BINS], &aux_dfa[j % DFA_BINS]);
+        copy_dfa(&aux_dfa[DFA_BIN_INDEX(next_bin)],
+                 &aux_dfa[DFA_BIN_INDEX(j)]);
       else
-        sync_product(&aux_dfa[next_bin % DFA_BINS], 
-                     &aux_dfa[j % DFA_BINS], 
-                     &aux_dfa[(j+1) % DFA_BINS]);
+        sync_product(&aux_dfa[DFA_BIN_INDEX(next_bin)],
+                     &aux_dfa[DFA_BIN_INDEX(j)],
+                     &aux_dfa[DFA_BIN_INDEX(j+1)]);
       next_bin++;
     }
     last_bin = next_bin - 1;
     aux_count--;
     next_bin = aux_count;
   }
-  copy_dfa(pdfa, &aux_dfa[last_bin % DFA_BINS]);
+  copy_dfa(pdfa, &aux_dfa[DFA_BIN_INDEX(last_bin)]);
+  aux_count = 0;
   
   compactify_att(pdfa);
 }
@@ -992,8 +1008,8 @@ dfa_finalize(dfa_t *pdfa)
 float
 dfa_add_string(dfa_t *pdfa, const char *str, int pattern_index, int ll)
 {
-  dfa_t *new_dfa = &(aux_dfa[aux_count % DFA_BINS]);
-  dfa_t *old_dfa = &(aux_dfa[(aux_count+1) % DFA_BINS]);
+  dfa_t *new_dfa = &(aux_dfa[DFA_BIN_INDEX(aux_count)]);
+  dfa_t *old_dfa = &(aux_dfa[DFA_BIN_INDEX(aux_count + 1)]);
   float ratio;
 
   if (dfa_verbose > 1) {
