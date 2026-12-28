@@ -254,22 +254,33 @@ resize_dfa(dfa_t *pdfa, int max_states, int max_indexes)
   assert(pdfa->last_state <= pdfa->max_states);
   assert(pdfa->last_index <= pdfa->max_indexes);
 
-  pBuf = realloc(pdfa->states, max_states * sizeof(*pBuf));
-  pBuf2 = realloc(pdfa->indexes, max_indexes * sizeof(*pBuf2));
-  if (pBuf == NULL || pBuf2 == NULL) {
-    fprintf(stderr, "No memory left for dfa: %s", pdfa->name);
-    exit(EXIT_FAILURE);
+  if (pdfa->states == NULL || max_states != pdfa->max_states) {
+    pBuf = realloc(pdfa->states, max_states * sizeof(*pBuf));
+    if (pBuf == NULL) {
+      fprintf(stderr, "No memory left for dfa: %s", pdfa->name);
+      exit(EXIT_FAILURE);
+    }
+
+    for (i = pdfa->max_states; i < max_states; i++)
+      memset(pBuf + i, 0, sizeof(state_t));
+
+    pdfa->states = pBuf;
+    pdfa->max_states = max_states;
   }
 
-  for (i = pdfa->max_states; i < max_states; i++)
-    memset(pBuf + i, 0, sizeof(state_t));
-  for (i = pdfa->max_indexes; i < max_indexes; i++)
-    memset(pBuf2 + i, 0, sizeof(attrib_t));
+  if (pdfa->indexes == NULL || max_indexes != pdfa->max_indexes) {
+    pBuf2 = realloc(pdfa->indexes, max_indexes * sizeof(*pBuf2));
+    if (pBuf2 == NULL) {
+      fprintf(stderr, "No memory left for dfa: %s", pdfa->name);
+      exit(EXIT_FAILURE);
+    }
 
-  pdfa->states = pBuf;
-  pdfa->max_states = max_states;
-  pdfa->indexes = pBuf2;
-  pdfa->max_indexes = max_indexes;
+    for (i = pdfa->max_indexes; i < max_indexes; i++)
+      memset(pBuf2 + i, 0, sizeof(attrib_t));
+
+    pdfa->indexes = pBuf2;
+    pdfa->max_indexes = max_indexes;
+  }
 }
 
 
@@ -678,8 +689,11 @@ do_sync_product(int l, int r)
   state = gpout->last_state;
 
   /* unify the attributes of states l and r */
-  gpout->states[state].att = union_att(gpout, gpleft, gpleft->states[l].att,
-				       gpright, gpright->states[r].att);
+  {
+    int att = union_att(gpout, gpleft, gpleft->states[l].att,
+			gpright, gpright->states[r].att);
+    gpout->states[state].att = att;
+  }
 
   /* scan each possible out-transition */
   for (c = 0; c != 4; c++) {

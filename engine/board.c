@@ -62,7 +62,7 @@ struct string_data {
                                    /* "upper left" stone. */
   int liberties;                   /* Number of liberties. */
   int neighbors;                   /* Number of neighbor strings */
-  int mark;                        /* General purpose mark. */
+  unsigned int mark;               /* General purpose mark. */
 };
 
 struct string_liberties_data {
@@ -294,9 +294,37 @@ static int next_string;
 
 
 /* For marking purposes. */
-static int ml[BOARDMAX];
-static int liberty_mark;
-static int string_mark;
+static unsigned int ml[BOARDMAX];
+static unsigned int liberty_mark;
+static unsigned int string_mark;
+
+static void
+reset_string_marks(void)
+{
+  int s;
+  for (s = 0; s < MAX_STRINGS; s++)
+    string[s].mark = 0;
+  string_mark = 1;
+}
+
+static void
+reset_liberty_marks(void)
+{
+  memset(ml, 0, sizeof(ml));
+  liberty_mark = 1;
+}
+
+#define NEXT_STRING_MARK() \
+  do { \
+    if (++string_mark == 0) \
+      reset_string_marks(); \
+  } while (0)
+
+#define NEXT_LIBERTY_MARK() \
+  do { \
+    if (++liberty_mark == 0) \
+      reset_liberty_marks(); \
+  } while (0)
 
 
 /* Forward declarations. */
@@ -1565,7 +1593,7 @@ findlib(int str, int maxlib, int *libs)
      * before that happens.
      */
     int pos;
-    liberty_mark++;
+    NEXT_LIBERTY_MARK();
     for (k = 0, pos = FIRST_STONE(s);
 	 k < maxlib && k < liberties;
 	 pos = NEXT_STONE(pos)) {
@@ -1895,7 +1923,7 @@ do_approxlib(int pos, int color, int maxlib, int *libs)
   /* Start by marking pos itself so it isn't counted among its own
    * liberties.
    */
-  liberty_mark++;
+  NEXT_LIBERTY_MARK();
   MARK_LIBERTY(pos);
 
   if (UNMARKED_LIBERTY(SOUTH(pos))) {
@@ -2019,9 +2047,9 @@ slow_approxlib(int pos, int color, int maxlib, int *libs)
   int k;
   int liberties = 0;
 
-  liberty_mark++;
+  NEXT_LIBERTY_MARK();
   MARK_LIBERTY(pos);
-  string_mark++;
+  NEXT_STRING_MARK();
   for (k = 0; k < 4; k++) {
     int d = delta[k];
     if (UNMARKED_LIBERTY(pos + d)) {
@@ -2177,8 +2205,8 @@ do_accuratelib(int pos, int color, int maxlib, int *libs)
   int captured[4];
   int captures = 0;
 
-  string_mark++;
-  liberty_mark++;
+  NEXT_STRING_MARK();
+  NEXT_LIBERTY_MARK();
   MARK_LIBERTY(pos);
 
   for (k = 0; k < 4; k++) {
@@ -2362,7 +2390,7 @@ count_common_libs(int str1, int str2)
     
     if (liberties2 <= MAX_LIBERTIES) {
       /* Speed optimization: NEIGHBOR_OF_STRING is quite expensive */
-      liberty_mark++;
+      NEXT_LIBERTY_MARK();
       
       for (k = 0; k < liberties1; k++)
 	MARK_LIBERTY(libs1[k]);
@@ -2430,7 +2458,7 @@ find_common_libs(int str1, int str2, int maxlib, int *libs)
 
     if (liberties2 <= MAX_LIBERTIES) {
       /* Speed optimization: NEIGHBOR_OF_STRING is quite expensive */
-      liberty_mark++;
+      NEXT_LIBERTY_MARK();
 
       for (k = 0; k < liberties1; k++)
 	MARK_LIBERTY(libs1[k]);
@@ -2699,7 +2727,7 @@ extended_chainlinks(int str, int adj[MAXCHAIN], int both_colors)
    */
   s = &string[string_number[str]];
   sn = &string_neighbors[string_number[str]];
-  string_mark++;
+  NEXT_STRING_MARK();
   for (n = 0; n < s->neighbors; n++) {
     adj[n] = string[sn->list[n]].origin;
     MARK_STRING(adj[n]);
@@ -2824,7 +2852,7 @@ is_self_atari(int pos, int color)
   ASSERT1(IS_STONE(color), pos);
 
   /* 1. Try first to solve the problem without much work. */
-  string_mark++;
+  NEXT_STRING_MARK();
   
   if (LIBERTY(SOUTH(pos)))
     trivial_liberties++;
@@ -3443,8 +3471,8 @@ find_liberties_and_neighbors(int s)
   int other = OTHER_COLOR(string[s].color);
 
   /* Clear the marks. */
-  liberty_mark++;
-  string_mark++;
+  NEXT_LIBERTY_MARK();
+  NEXT_STRING_MARK();
 
   /* Traverse the stones of the string, by following the cyclic chain. */
   pos = FIRST_STONE(s);
@@ -3507,7 +3535,7 @@ update_liberties(int s)
   string[s].liberties = 0;
 
   /* Clear the liberty mark. */
-  liberty_mark++;
+  NEXT_LIBERTY_MARK();
 
   /* Traverse the stones of the string, by following the cyclic chain. */
   pos = FIRST_STONE(s);
@@ -3702,7 +3730,7 @@ create_new_string(int pos)
   string[s].mark = 0;
 
   /* Clear the string mark. */
-  string_mark++;
+  NEXT_STRING_MARK();
 
   /* In each direction, look for a liberty or a nonmarked opponent
    * neighbor. Mark visited neighbors. There is no need to mark the
@@ -3808,7 +3836,7 @@ extend_neighbor_string(int pos, int s)
   }
 
   /* Mark old neighbors of the string. */
-  string_mark++;
+  NEXT_STRING_MARK();
   for (k = 0; k < string[s].neighbors; k++)
     string[string_neighbors[s].list[k]].mark = string_mark;
 
@@ -3936,7 +3964,7 @@ assimilate_string(int s, int pos)
      * rebuild the list of liberties for s (including the neighbor
      * strings assimilated so far) from scratch.
      */
-    liberty_mark++;          /* Reset the mark. */
+    NEXT_LIBERTY_MARK();          /* Reset the mark. */
     string[s].liberties = 0; /* To avoid pushing the current list. */
     update_liberties(s);
   }
@@ -3987,8 +4015,8 @@ assimilate_neighbor_strings(int pos)
   string[s].neighbors = 0;
 
   /* Clear the marks. */
-  liberty_mark++;
-  string_mark++;
+  NEXT_LIBERTY_MARK();
+  NEXT_STRING_MARK();
 
   /* Mark ourselves. */
   string[s].mark = string_mark;
@@ -4101,7 +4129,7 @@ do_play_move(int pos, int color)
   int s = -1;
 
   /* Clear string mark. */
-  string_mark++;
+  NEXT_STRING_MARK();
 
   /* Put down the stone.  We also set its string number to -1 for a while
    * so that NEIGHBOR_OF_STRING() and friends don't get confused with the
@@ -4230,7 +4258,7 @@ incremental_order_moves(int move, int color, int str,
   int k;
 
   /* Clear the string mark. */
-  string_mark++;
+  NEXT_STRING_MARK();
 
   for (k = 0; k < 4; k++) {
     pos = move + delta[k];
@@ -4303,7 +4331,7 @@ incremental_order_moves(int move, int color, int str,
   }
 
   /* Clear the string mark. */
-  string_mark++;
+  NEXT_STRING_MARK();
 
   code1(SOUTH(move));
   code1(WEST(move));
