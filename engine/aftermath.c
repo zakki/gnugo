@@ -1095,6 +1095,12 @@ play_aftermath(int color, SGFTree *aftermath_sgftree)
     }
   }
 
+  /* The overlapping points can match even after a board resize. */
+  if (a->cached_board_size != board_size) {
+    a->cached_board_size = board_size;
+    cached_board = 0;
+  }
+
   /* If this is exactly the same position as the one we analyzed the
    * last time, the content of the aftermath struct is up to date.
    */

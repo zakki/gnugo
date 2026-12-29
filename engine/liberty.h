@@ -982,6 +982,7 @@ struct aftermath_data {
   int white_control[BOARDMAX];
   int black_control[BOARDMAX];
   enum dragon_status final_status[BOARDMAX];
+  int cached_board_size;
 };
 
 #define MAX_EYE_ATTACKS 3
