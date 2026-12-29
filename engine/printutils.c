@@ -360,28 +360,28 @@ location_to_buffer(int pos, char *buf)
 int
 string_to_location(int boardsize, const char *str)
 {
-  int m, n;
-  
-  if (*str == '\0')
+  int col = tolower((unsigned char) *str++);
+  int row = 0;
+
+  if (col < 'a' || col > 'z' || col == 'i')
+    return NO_MOVE;
+  col = col - 'a' - (col > 'i');
+  if (col >= boardsize)
     return NO_MOVE;
 
-  if (!isalpha((int) *str))
-    return NO_MOVE;
-  
-  n = tolower((int) *str) - 'a';
-  if (tolower((int) *str) >= 'i')
-    --n;
-  if (n < 0 || n > boardsize - 1)
+  while (*str >= '0' && *str <= '9') {
+    row = 10 * row + (*str++ - '0');
+    if (row > boardsize)
+      return NO_MOVE;
+  }
+
+  /* ASCII clients can pass a line including its newline. */
+  while (isspace((unsigned char) *str))
+    str++;
+  if (row == 0 || *str != '\0')
     return NO_MOVE;
 
-  if (!isdigit((int) *(str + 1)))
-    return NO_MOVE;
-  
-  m = boardsize - atoi(str + 1);
-  if (m < 0 || m > boardsize - 1)
-    return NO_MOVE;
-
-  return POS(m, n);
+  return POS(boardsize - row, col);
 }
 
 
