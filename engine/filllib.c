@@ -613,8 +613,10 @@ filllib_confirm_safety(int move, int color, int *defense_point)
   save_verbose = verbose;
   if (verbose > 0)
     verbose--;
-  if (!owl_does_defend(move, apos, NULL))
+  if (!owl_does_defend(move, apos, NULL)) {
+    verbose = save_verbose;
     return 0;
+  }
   verbose = save_verbose;
   
   return confirm_safety(move, color, defense_point, NULL);

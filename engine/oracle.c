@@ -412,7 +412,7 @@ do_metamachine_genmove(int color, int width, float *value)
   }
   if (moves_considered == 1) {
     *value = 1.0;
-    return moves[k];
+    return moves[0];
   }
   for (k = 0; k < moves_considered; k++) {
     if (oracle_trymove(moves[k], color, "", 0, 0, NO_MOVE)) {
